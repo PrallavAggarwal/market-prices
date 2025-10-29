@@ -1,10 +1,7 @@
-import { useContext, useState, type ChangeEvent, type SyntheticEvent } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useContext } from 'react'
 import './App.css'
 import { useQuery } from '@tanstack/react-query'
-import { Record } from './components/records'
-import { useMutation, QueryClient, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { FiltersBar } from './components/filtersBar'
 import { AppContext } from './context/AppContext'
 import Ashok_Emblem from './assets/Ashok_Emblem.png'
@@ -23,9 +20,13 @@ interface record {
 
 function App() {
 
-  const { district, states } = useContext(AppContext)
+  const context = useContext(AppContext)
+  if (!context) {
+    throw new Error('useContext(AppContext) must be used within AppContextProvider');
+  }
+  const { states, district } = context;
   let date = new Date();
-  const { data, isSuccess, isFetching, isError } = useQuery({
+  const { data, isSuccess, isFetching } = useQuery({
     queryKey: ['info'],
     queryFn: async () => {
       let tempdata = await getInfo({ states, district });
@@ -41,7 +42,7 @@ function App() {
 
   const { mutate } = useMutation({
     mutationFn: (tempdata2: { states: string, district: string }) => getInfo(tempdata2),
-    onSuccess: (data, variable, context) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['info']
       })
@@ -60,12 +61,8 @@ function App() {
     mutate(tempdata2)
   }
 
-  let totalMax_price = 0;
-  let totalMin_price = 0;
   let cheapestPrice = Number.MAX_SAFE_INTEGER;
   let highestPrice = Number.MIN_SAFE_INTEGER;
-  let placeWithHighestPrice = '';
-  let placeWithLowestPrice = '';
   let cheapestCommodity = ''
   let highestCommodity = ''
   let currentDistrict = ''

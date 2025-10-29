@@ -1,4 +1,4 @@
-import { createContext, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, useState, type ReactNode } from "react";
 
 interface AppContextType {
   states: string;
@@ -9,18 +9,13 @@ interface AppContextType {
 
 
 
-export const AppContext = createContext<AppContextType | null>({
-  states: '',
-  setStates: () => { },
-  district: '',
-  setDistrict: () => { }
-});
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export default function AppContextProvider({ children }: { children: ReactNode }) {
   const [states, setStates] = useState<string>('');
   const [district, setDistrict] = useState<string>('');
 
-  const value = { states, setStates, district, setDistrict }
+  const value: AppContextType = { states, setStates, district, setDistrict }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
