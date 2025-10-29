@@ -1,28 +1,27 @@
-import { useContext, useState, type ChangeEvent } from "react"
+import { useContext, type ChangeEvent } from "react"
 import { districtData } from "../assets/districts";
 import { AppContext } from "../context/AppContext";
 
-interface AppContextType {
-  states: string;
-  setStates: (value: string) => void;
-  district: string;
-  setDistrict: (value: string) => void;
-}
 
 
 export function FiltersBar() {
 
-  const { setDistrict, setStates, states } = useContext(AppContext)
+  const context = useContext(AppContext)
+  if (!context) {
+    throw new Error('useContext(AppContext) must be used within AppContextProvider');
+  }
+
+  const { setDistrict, setStates, states } = context;
 
   function selectState(e: ChangeEvent<HTMLSelectElement>) {
     console.log('event.target : ', e.target)
     console.log('event.target.value : ', e.target.value)
-    setStates(() => e.target.value)
+    setStates(e.target.value)
     console.log('state : ', states)
   }
 
   function selectDistrict(e: ChangeEvent<HTMLSelectElement>) {
-    setDistrict(() => e.target.value)
+    setDistrict(e.target.value)
   }
 
   let districtArray: string[] = []
